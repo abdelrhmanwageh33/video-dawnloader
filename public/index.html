@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>تحميل الفيديو بجودة 720p</title>
+  <style>
+    :root {
+      --bg-light: #f5f7fb;
+      --bg-dark: #0e1117;
+      --surface-light: #ffffff;
+      --surface-dark: #171c26;
+      --surface-alt-light: #eef2f8;
+      --surface-alt-dark: #1f2633;
+      --text-light: #121826;
+      --text-dark: #f0f4fa;
+      --muted-light: #5a6578;
+      --muted-dark: #9aa7bd;
+      --border-light: #d0d7e2;
+      --border-dark: #2c3547;
+      --brand-light: #2563eb;
+      --brand-dark: #60a5fa;
+      --brand-text-light: #ffffff;
+      --brand-text-dark: #0b1220;
+      --error-light: #c62828;
+      --error-dark: #ff8a80;
+      --error-bg-light: #fdecea;
+      --error-bg-dark: #33191b;
+      --success-light: #1b7f3b;
+      --success-dark: #6ee7b7;
+
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-alt: var(--surface-alt-light);
+      --text: var(--text-light);
+      --muted: var(--muted-light);
+      --border: var(--border-light);
+      --brand: var(--brand-light);
+      --brand-text: var(--brand-text-light);
+      --error: var(--error-light);
+      --error-bg: var(--error-bg-light);
+      --success: var(--success-light);
+
+      color-scheme: light dark;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-alt: var(--surface-alt-dark);
+        --text: var(--text-dark);
+        --muted: var(--muted-dark);
+        --border: var(--border-dark);
+        --brand: var(--brand-dark);
+        --brand-text: var(--brand-text-dark);
+        --error: var(--error-dark);
+        --error-bg: var(--error-bg-dark);
+        --success: var(--success-dark);
+      }
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-alt: light-dark(var(--surface-alt-light), var(--surface-alt-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --brand: light-dark(var(--brand-light), var(--brand-dark));
+        --brand-text: light-dark(var(--brand-text-light), var(--brand-text-dark));
+        --error: light-dark(var(--error-light), var(--error-dark));
+        --error-bg: light-dark(var(--error-bg-light), var(--error-bg-dark));
+        --success: light-dark(var(--success-light), var(--success-dark));
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      display: grid;
+      place-items: center;
+      padding: 1.25rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 640px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 1.25rem;
+      padding: 1.75rem;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+    }
+
+    header {
+      text-align: center;
+      margin-block-end: 1.5rem;
+    }
+
+    h1 {
+      margin: 0 0 0.4rem;
+      font-size: clamp(1.4rem, 3vw, 1.85rem);
+      font-weight: 700;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .platforms {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-block-start: 1rem;
+    }
+
+    .badge {
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+    }
+
+    .badge.active {
+      background: var(--brand);
+      color: var(--brand-text);
+      border-color: var(--brand);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      margin-block-end: 1.25rem;
+    }
+
+    label {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 0.5rem;
+      align-items: stretch;
+    }
+
+    input[type="url"] {
+      flex: 1;
+      min-width: 0;
+      font: inherit;
+      font-size: max(1rem, 1em);
+      min-height: 48px;
+      padding: 0.65rem 0.9rem;
+      border-radius: 0.75rem;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      direction: ltr;
+      text-align: left;
+    }
+
+    input[type="url"]:focus-visible,
+    button:focus-visible {
+      outline: 3px solid var(--brand);
+      outline-offset: 2px;
+    }
+
+    input:is(:user-invalid, .user-invalid-fallback) {
+      border-color: var(--error);
+      background-color: var(--error-bg);
+    }
+
+    input:user-valid {
+      border-color: var(--success);
+    }
+
+    .error-msg {
+      display: none;
+      color: var(--error);
+      font-size: 0.875rem;
+      margin-block-start: 0.2rem;
+    }
+
+    input:is(:user-invalid, .user-invalid-fallback) ~ .error-msg,
+    .field.has-error .error-msg {
+      display: block;
+    }
+
+    button {
+      font: inherit;
+      font-weight: 600;
+      min-height: 48px;
+      padding: 0.65rem 1.2rem;
+      border-radius: 0.75rem;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--brand);
+      color: var(--brand-text);
+      font-size: 1rem;
+    }
+
+    .status-box {
+      margin-block-start: 1rem;
+      padding: 0.85rem 1rem;
+      border-radius: 0.75rem;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .status-box.visible {
+      display: block;
+    }
+
+    .status-box.error {
+      background: var(--error-bg);
+      border-color: var(--error);
+      color: var(--error);
+    }
+
+    .result-card {
+      margin-block-start: 1.5rem;
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      overflow: hidden;
+      background: var(--surface-alt);
+      display: none;
+    }
+
+    .result-card.visible {
+      display: block;
+    }
+
+    .thumb-wrap {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      overflow: hidden;
+    }
+
+    .thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .quality-pill {
+      position: absolute;
+      inset-block-start: 0.75rem;
+      inset-inline-end: 0.75rem;
+      background: rgba(0, 0, 0, 0.78);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+    }
+
+    .result-body {
+      padding: 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .video-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .video-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>تحميل الفيديو بجودة 720p</h1>
+      <p class="subtitle">حط رابط الفيديو من أي منصة وهيتم تجهيزه للتحميل فوراً</p>
+      <div class="platforms" aria-label="المنصات المدعومة">
+        <span class="badge" data-platform="YouTube">YouTube</span>
+        <span class="badge" data-platform="Facebook">Facebook</span>
+        <span class="badge" data-platform="Instagram">Instagram</span>
+        <span class="badge" data-platform="TikTok">TikTok</span>
+      </div>
+    </header>
+
+    <form id="video-form" novalidate>
+      <div class="field" id="url-field">
+        <label for="video-url">رابط الفيديو <span aria-hidden="true">*</span></label>
+        <span id="url-hint" class="hint">مثال: https://www.youtube.com/watch?v=...</span>
+        <div class="input-row">
+          <input
+            type="url"
+            id="video-url"
+            name="url"
+            required
+            pattern="https?://.+"
+            inputmode="url"
+            autocorrect="off"
+            autocapitalize="none"
+            spellcheck="false"
+            enterkeyhint="go"
+            placeholder="https://..."
+            aria-describedby="url-hint"
+            data-error="url-error"
+          >
+          <button type="button" id="paste-btn" class="btn-secondary">لصق</button>
+        </div>
+        <div id="url-error" class="error-msg">
+          <span role="img" aria-label="خطأ">❌</span> من فضلك أدخل رابط فيديو صحيح يبدأ بـ http:// أو https://
+        </div>
+      </div>
+
+      <button type="submit" id="fetch-btn" class="btn-primary">جلب الفيديو (720p)</button>
+    </form>
+
+    <div id="status-box" class="status-box" role="status" aria-live="polite"></div>
+
+    <section id="result-card" class="result-card" aria-label="تفاصيل الفيديو">
+      <div class="thumb-wrap">
+        <img id="video-thumb" src="" alt="صورة مصغرة للفيديو">
+        <span class="quality-pill" id="video-quality">720p MP4</span>
+      </div>
+      <div class="result-body">
+        <h2 class="video-title" id="video-title"></h2>
+        <div class="video-meta">
+          <span id="video-platform"></span>
+          <span id="video-uploader"></span>
+          <span id="video-duration"></span>
+        </div>
+        <button type="button" id="download-btn" class="btn-primary">تحميل الفيديو الآن (720p)</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById('video-form');
+    const urlInput = document.getElementById('video-url');
+    const urlField = document.getElementById('url-field');
+    const pasteBtn = document.getElementById('paste-btn');
+    const fetchBtn = document.getElementById('fetch-btn');
+    const statusBox = document.getElementById('status-box');
+    const resultCard = document.getElementById('result-card');
+    const videoThumb = document.getElementById('video-thumb');
+    const videoQuality = document.getElementById('video-quality');
+    const videoTitle = document.getElementById('video-title');
+    const videoPlatform = document.getElementById('video-platform');
+    const videoUploader = document.getElementById('video-uploader');
+    const videoDuration = document.getElementById('video-duration');
+    const downloadBtn = document.getElementById('download-btn');
+    const badges = document.querySelectorAll('.badge[data-platform]');
+
+    let currentVideo = null;
+
+    // Consistent ARIA experience synced with :user-invalid
+    const linkError = (el, shown) => {
+      const errorId = el.dataset.error;
+      if (!errorId) return;
+      const ids = (el.getAttribute('aria-describedby') || '').split(/\s+/).filter((id) => id && id !== errorId);
+      if (shown) ids.push(errorId);
+      if (ids.length) el.setAttribute('aria-describedby', ids.join(' '));
+      else el.removeAttribute('aria-describedby');
+    };
+
+    const syncAria = (el, forceShow = false) => {
+      if (!el.matches?.('input')) return;
+      const invalid = forceShow ? !el.validity.valid : el.matches(':user-invalid');
+      urlField.classList.toggle('has-error', invalid);
+      el.classList.toggle('user-invalid-fallback', invalid && !CSS.supports('selector(:user-invalid)'));
+      el.setAttribute('aria-invalid', invalid ? 'true' : 'false');
+      linkError(el, invalid);
+    };
+
+    urlInput.setAttribute('aria-invalid', 'false');
+    urlInput.addEventListener('blur', () => syncAria(urlInput));
+    urlInput.addEventListener('invalid', () => syncAria(urlInput, true));
+    urlInput.addEventListener('input', () => {
+      urlInput.setCustomValidity('');
+      if (urlInput.getAttribute('aria-invalid') === 'true') {
+        syncAria(urlInput);
+      }
+      updatePlatformBadge(urlInput.value);
+    });
+
+    function updatePlatformBadge(value) {
+      const lower = (value || '').toLowerCase();
+      let detected = '';
+      if (lower.includes('youtube.com') || lower.includes('youtu.be')) detected = 'YouTube';
+      else if (lower.includes('facebook.com') || lower.includes('fb.watch')) detected = 'Facebook';
+      else if (lower.includes('instagram.com')) detected = 'Instagram';
+      else if (lower.includes('tiktok.com')) detected = 'TikTok';
+
+      badges.forEach((b) => {
+        b.classList.toggle('active', b.dataset.platform === detected);
+      });
+    }
+
+    function setStatus(message, isError = false) {
+      if (!message) {
+        statusBox.className = 'status-box';
+        statusBox.textContent = '';
+        return;
+      }
+      statusBox.textContent = message;
+      statusBox.className = isError ? 'status-box visible error' : 'status-box visible';
+    }
+
+    pasteBtn.addEventListener('click', async () => {
+      try {
+        const text = await navigator.clipboard.readText();
+        if (text) {
+          urlInput.value = text.trim();
+          updatePlatformBadge(urlInput.value);
+          syncAria(urlInput);
+          urlInput.focus();
+        }
+      } catch {
+        urlInput.focus();
+        setStatus('اسمح بالوصول للحافظة أو الصق الرابط يدوياً (Ctrl+V).', false);
+      }
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!urlInput.checkValidity()) {
+        syncAria(urlInput, true);
+        urlInput.focus();
+        return;
+      }
+
+      const url = urlInput.value.trim();
+      fetchBtn.disabled = true;
+      fetchBtn.textContent = 'جاري جلب بيانات الفيديو...';
+      resultCard.classList.remove('visible');
+      setStatus('جاري الاتصال بالمنصة وجلب تفاصيل الفيديو...');
+
+      try {
+        const res = await fetch('/api/info', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url })
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(data.error || 'حدث خطأ أثناء جلب الفيديو.');
+        }
+
+        currentVideo = { url, title: data.title };
+        videoTitle.textContent = data.title;
+        videoPlatform.textContent = data.platform ? `المنصة: ${data.platform}` : '';
+        videoUploader.textContent = data.uploader ? `الحساب: ${data.uploader}` : '';
+        videoDuration.textContent = data.duration ? `المدة: ${data.duration}` : '';
+        videoQuality.textContent = `${data.quality || '720p'} MP4`;
+
+        if (data.thumbnail) {
+          videoThumb.src = data.thumbnail;
+          videoThumb.parentElement.style.display = 'block';
+        } else {
+          videoThumb.parentElement.style.display = 'none';
+        }
+
+        setStatus('');
+        resultCard.classList.add('visible');
+      } catch (err) {
+        setStatus(err.message || 'تعذر جلب الفيديو.', true);
+      } finally {
+        fetchBtn.disabled = false;
+        fetchBtn.textContent = 'جلب الفيديو (720p)';
+      }
+    });
+
+    downloadBtn.addEventListener('click', () => {
+      if (!currentVideo) return;
+      downloadBtn.disabled = true;
+      downloadBtn.textContent = 'جاري تجهيز التحميل...';
+      setStatus('جاري تحميل ودمج الفيديو بجودة 720p، قد يستغرق بضع ثوانٍ...');
+
+      const downloadUrl = `/api/download?url=${encodeURIComponent(currentVideo.url)}&title=${encodeURIComponent(currentVideo.title)}`;
+      const a = document.createElement('a');
+      a.href = downloadUrl;
+      a.download = '';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+
+      setTimeout(() => {
+        downloadBtn.disabled = false;
+        downloadBtn.textContent = 'تحميل الفيديو الآن (720p)';
+        setStatus('بدأ تحميل الملف في المتصفح!');
+      }, 3000);
+    });
+  </script>
+</body>
+</html>
